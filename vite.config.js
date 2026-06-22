@@ -1,0 +1,20 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  build: {
+    cssCodeSplit: true,
+    modulePreload: false,
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          three: ['three', '@react-three/fiber', '@react-three/drei'],
+          motion: ['gsap', 'framer-motion', 'lenis'],
+          vendor: ['react', 'react-dom', 'react-helmet-async'],
+        },
+      },
+    },
+  },
+});
