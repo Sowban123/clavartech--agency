@@ -17,7 +17,7 @@ export function Navbar({ currentPath }: NavbarProps) {
           {/* Logo */}
           <a href="/" className="flex items-center gap-3">
             <img
-              src="image2.png"
+              src="logo.png"
               alt="ClavarTech"
               className="h-8 w-auto object-contain sm:h-10 md:h-12"
             />

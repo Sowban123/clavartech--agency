@@ -9,7 +9,7 @@ export function Footer() {
        <div>
   <a href="/" className="inline-block">
     <img
-      src="image2.png"
+      src="logo.png"
       alt="ClavarTech"
       className="h-14 w-auto object-contain"
     />
