@@ -1,174 +1,259 @@
-import {
-  FiBox,
-  FiCode,
-  FiCpu,
-  FiDatabase,
-  FiGithub,
-  FiLayers,
-  FiLayout,
-  FiLifeBuoy,
-  FiMonitor,
-  FiPenTool,
-  FiShoppingBag,
-  FiZap,
-  FiGlobe,
-} from 'react-icons/fi';
-import type { CaseStudy, Metric, Service } from '../types/content';
+import type { AppProject, Fact, LiveProject, Service } from '../types/content';
+
+/* ------------------------------------------------------------------ */
+/* Contact details (single source of truth)                            */
+/* ------------------------------------------------------------------ */
+export const contact = {
+  whatsappHref: 'https://wa.me/917904853464',
+  instagramHandle: '@clavartech',
+  instagramHref: 'https://www.instagram.com/clavartech',
+  formspreeId: 'mbdvjgke',
+};
 
 export const navItems = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },
   { label: 'Services', href: '/services' },
-  { label: 'Portfolio', href: '/portfolio' },
+  { label: 'Work', href: '/portfolio' },
   { label: 'Process', href: '/process' },
   { label: 'Contact', href: '/contact' },
 ];
 
-export const heroStats: Metric[] = [
-  { value: '10+', label: 'Premium builds', detail: 'websites, stores, and apps shipped' },
-  { value: '92%', label: 'Lead quality lift', detail: 'average uplift after launch' },
-  { value: '<24h', label: 'Response time', detail: 'for active support clients' },
+/* ------------------------------------------------------------------ */
+/* Facts: only figures already published on the previous site          */
+/* ------------------------------------------------------------------ */
+export const facts: Fact[] = [
+  { value: '10+', label: 'Projects delivered across websites, stores and applications' },
+  { value: '30d', label: 'Launch support included with every build' },
+  { value: '<24h', label: 'Response time for active support clients' },
 ];
 
-export const caseStudies: CaseStudy[] = [
-{
-title: 'Original Leather',
-category: 'WordPress E-Commerce',
-cover: '/assets/case-studies/original-leather.png',
-problem: 'A premium leather brand needed a modern online store that reflected the quality of its products while providing a smooth shopping experience.',
-solution: 'Built a custom WooCommerce store with optimized product pages, secure payments, responsive layouts, and improved user experience.',
-technologies: ['WordPress', 'WooCommerce', 'PHP', 'CSS'],
-results: ['Responsive shopping experience', 'Secure checkout flow', 'SEO-friendly architecture'],
-},
-{
-title: 'Techzone',
-category: 'Custom E-Commerce',
-cover: '/assets/case-studies/techzone.png',
-problem: 'A technology retailer needed a faster and more flexible online shopping platform to showcase products and improve customer engagement.',
-solution: 'Developed a custom e-commerce solution with advanced product management, responsive UI, and optimized browsing performance.',
-technologies: ['React', 'Django', 'PostgreSQL', 'JavaScript'],
-results: ['Custom shopping experience', 'Faster product browsing', 'Scalable architecture'],
-},
-{
-title: 'MEERU CRETE',
-category: 'Business Website',
-cover: '/assets/case-studies/shaadipages.png',
-problem: 'The company needed a professional online presence to showcase products, services, and generate customer inquiries.',
-solution: 'Created a modern business website with product showcases, service sections, contact forms, and mobile-first design.',
-technologies: ['Django', 'Bootstrap', 'JavaScript', 'PostgreSQL'],
-results: ['Professional brand presence', 'Lead generation system', 'Mobile-first design'],
-},
-{
-title: 'HRMS',
-category: 'Web Application',
-cover: '/assets/case-studies/hrms.png',
-problem: 'Organizations were managing employee records and HR operations through manual processes and spreadsheets.',
-solution: 'Built a web-based HR management system with employee management, leave tracking, reporting, and role-based access.',
-technologies: ['React', 'Django', 'PostgreSQL', 'Python'],
-results: ['Centralized HR operations', 'Automated workflows', 'Role-based access management'],
-},
-];
-
-
+/* ------------------------------------------------------------------ */
+/* Services                                                            */
+/* ------------------------------------------------------------------ */
 export const services: Service[] = [
   {
-    title: 'Business Websites',
-    description: 'Modern business websites designed to build trust, generate leads, and grow your brand online.',
-    icon: FiMonitor,
+    title: 'Website Development',
+    summary: 'Business and WordPress websites',
+    description:
+      'Fast, search-friendly business websites that build trust and turn visitors into enquiries, custom-built or on WordPress with easy content management.',
+    deliverables: ['Custom & WordPress', 'SEO foundations', 'CMS setup'],
+    motif: 'web',
   },
   {
-    title: 'WordPress Websites',
-    description: 'Professional WordPress websites with custom design, SEO optimization, and easy content management.',
-    icon: FiGlobe,
+    title: 'Web Applications',
+    summary: 'Portals, dashboards, booking systems',
+    description:
+      'Browser-based products such as client portals, dashboards and booking platforms, engineered for real workflows and built to scale.',
+    deliverables: ['React frontends', 'Django & Node APIs', 'Role-based access'],
+    motif: 'webapp',
   },
   {
-    title: 'Custom E-Commerce',
-    description: 'High-performance online stores built with modern technologies for scalability, speed, and conversion.',
-    icon: FiShoppingBag,
-  },
-  {
-    title: 'WordPress E-Commerce',
-    description: 'WooCommerce stores with secure payments, product management, and easy administration.',
-    icon: FiLayout,
-  },
-  {
-    title: 'Custom Web Applications',
-    description: 'Dashboards, portals, booking systems, HR tools, CRM platforms, and business automation software.',
-    icon: FiCode,
+    title: 'Mobile Applications',
+    summary: 'iOS & Android experiences',
+    description:
+      'Mobile apps that extend your product into your customers’ pockets, with touch-first interfaces, offline-aware flows and store-ready releases.',
+    deliverables: ['Cross-platform builds', 'API integration', 'Store release'],
+    motif: 'mobile',
   },
   {
     title: 'UI/UX Design',
-    description: 'User-centered interfaces, design systems, wireframes, prototypes, and product experiences.',
-    icon: FiPenTool,
+    summary: 'Interfaces people understand instantly',
+    description:
+      'Research-led interface design: user flows, wireframes, prototypes and design systems that make complex products feel simple.',
+    deliverables: ['Wireframes & prototypes', 'Design systems', 'Usability review'],
+    motif: 'uiux',
   },
   {
-    title: 'Maintenance & Support',
-    description: 'Website maintenance, updates, security monitoring, backups, and ongoing technical support.',
-    icon: FiLifeBuoy,
+    title: 'Custom Software',
+    summary: 'Built around how your business works',
+    description:
+      'Bespoke software and automation that replaces spreadsheets and manual processes with reliable, maintainable systems.',
+    deliverables: ['Process automation', 'Integrations', 'Internal tools'],
+    motif: 'software',
+  },
+  {
+    title: 'CRM & ERP Solutions',
+    summary: 'Customers, people and operations in one place',
+    description:
+      'CRM, HR and ERP platforms that centralise records, automate workflows and give teams one clear source of truth.',
+    deliverables: ['HR & leave management', 'Sales pipelines', 'Reporting'],
+    motif: 'crm',
+  },
+  {
+    title: 'E-commerce Development',
+    summary: 'WooCommerce and custom stores',
+    description:
+      'Online stores with optimised product pages, secure checkout and admin tools your team can run day to day, on WooCommerce or fully custom.',
+    deliverables: ['WooCommerce', 'Custom storefronts', 'Secure payments'],
+    motif: 'commerce',
   },
 ];
-export const stack = [
-  { name: 'React', icon: FiCpu },
-  { name: 'Python', icon: FiCode },
-  { name: 'Django', icon: FiLayers },
-  { name: 'PostgreSQL', icon: FiDatabase },
-  { name: 'JavaScript', icon: FiZap },
-  { name: 'WordPress', icon: FiLayout },
-  { name: 'GitHub', icon: FiGithub },
-  { name: 'Node.js', icon: FiBox },
+
+/* ------------------------------------------------------------------ */
+/* Live websites (screenshots in /public/assets/work)                  */
+/* ------------------------------------------------------------------ */
+export const liveProjects: LiveProject[] = [
+  {
+    title: 'HUS Robotics.ai',
+    slug: 'husrobotics',
+    url: 'https://husrobotics.ai/',
+    domain: 'husrobotics.ai',
+    category: 'Corporate website',
+    client: 'HUS Robotics.ai develops intelligent robotic systems for real-world commercial environments: service, delivery, industrial and healthcare robots.',
+    built: 'A cinematic, product-led company website that presents every robot line, the solutions and the industries served, with a bold editorial look.',
+    highlights: ['Robot product catalogue', 'Solutions & industries pages', 'Video-led storytelling'],
+    technologies: ['Next.js', 'React'],
+  },
+  {
+    title: 'HUSKART',
+    slug: 'huskart',
+    url: 'https://huskart.com/',
+    domain: 'huskart.com',
+    category: 'E-commerce store',
+    client: 'HUSKART sells leather goods crafted in Ambur, Tamil Nadu: bags, laptop bags, travel bags and accessories for men and women.',
+    built: 'A premium online store with a fast custom storefront on a WooCommerce backend, with live prices and availability, collections and categories.',
+    highlights: ['Live prices & availability', 'Collections & categories', 'Wishlist, account & cart'],
+    technologies: ['React', 'Vite', 'WooCommerce', 'WordPress'],
+  },
+  {
+    title: 'HUS Global Trading',
+    slug: 'husgt',
+    url: 'https://husgt.com/',
+    domain: 'husgt.com',
+    category: 'Corporate website',
+    client: 'HUS Global Trading manages China product sourcing, procurement, quality inspection, freight forwarding, customs clearance and global logistics.',
+    built: 'A clear, trust-building B2B website that explains the full sourcing-to-delivery service, with an interactive global routes map and a quote request flow.',
+    highlights: ['Interactive global routes map', 'Request-a-quote flow', 'Products & services catalogue'],
+    technologies: ['Next.js', 'React'],
+  },
+  {
+    title: 'Rainer International',
+    slug: 'rainerintl',
+    url: 'https://rainerintl.com/',
+    domain: 'rainerintl.com',
+    category: 'E-commerce store',
+    client: 'Rainer International is a multi-category online store for clothes, accessories, jewellery, electronics, gifts, toys and home appliances.',
+    built: 'A marketplace-style storefront on a WooCommerce backend, with category navigation, product search, a deals zone and full customer accounts.',
+    highlights: ['Category navigation & search', 'Special deals zone', 'Orders, wishlist & account'],
+    technologies: ['React', 'Vite', 'WooCommerce', 'WordPress'],
+  },
 ];
 
+/* ------------------------------------------------------------------ */
+/* Applications (internal / client software, no public URL)            */
+/* ------------------------------------------------------------------ */
+export const appProjects: AppProject[] = [
+  {
+    title: 'HRMS',
+    category: 'HR management system',
+    visual: 'hrms',
+    description:
+      'A web-based HR management system that replaces spreadsheets and manual processes for employee records and HR operations.',
+    features: ['Employee management', 'Leave tracking', 'Reporting', 'Role-based access'],
+    technologies: ['React', 'Django', 'PostgreSQL', 'Python'],
+  },
+  {
+    title: 'CRM',
+    category: 'Customer relationship management',
+    visual: 'crm',
+    description: 'A CRM application that keeps customers, leads and sales activity in one place for the whole team.',
+    features: ['Customers & leads', 'Sales pipeline', 'Follow-ups', 'Reports'],
+  },
+  {
+    title: 'Retail',
+    category: 'Retail management application',
+    visual: 'retail',
+    description: 'A retail application for day-to-day store operations, from billing at the counter to stock and sales.',
+    features: ['Billing', 'Inventory', 'Sales overview'],
+  },
+  {
+    title: 'Quick Commerce',
+    category: 'Quick-commerce app',
+    visual: 'quickcommerce',
+    description: 'A quick-commerce ordering app for fast local delivery of everyday products, built for browsing and checkout on mobile.',
+    features: ['Product catalogue', 'Cart & checkout', 'Order tracking'],
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/* Why ClavarTech                                                      */
+/* ------------------------------------------------------------------ */
+export const principles = [
+  {
+    title: 'Our approach',
+    copy: 'We start with the business problem, not the technology. Every screen and feature has to earn its place by moving a real goal forward.',
+  },
+  {
+    title: 'Development philosophy',
+    copy: 'Clean, readable, documented code on proven tools such as React, Django and PostgreSQL, so your product stays easy to extend long after launch.',
+  },
+  {
+    title: 'Quality & reliability',
+    copy: 'Responsive testing, performance budgets, secure defaults and a 30-day launch support window. Shipping is the start of the job, not the end.',
+  },
+  {
+    title: 'Business-focused technology',
+    copy: 'We recommend what fits your budget and timeline, whether that is WordPress, a custom build or an integration, and explain the trade-offs plainly.',
+  },
+];
+
+export const stack = ['React', 'Python', 'Django', 'PostgreSQL', 'JavaScript', 'WordPress', 'WooCommerce', 'Node.js', 'GitHub'];
+
+/* ------------------------------------------------------------------ */
+/* Process                                                             */
+/* ------------------------------------------------------------------ */
 export const processSteps = [
-  ['01', 'Discovery', 'We map the business, audience, product goals, risks, and launch constraints.'],
-  ['02', 'Strategy', 'We shape the offer, conversion path, architecture, and delivery plan.'],
-  ['03', 'Design', 'We craft a premium interface system with motion, responsive states, and real content.'],
-  ['04', 'Development', 'We build fast, scalable production code with clean components and testing discipline.'],
-  ['05', 'Launch', 'We optimize, deploy, monitor, and support the product after it goes live.'],
-] as const;
-
-export const trustMetrics: Metric[] = [
-  { value: '10+', label: 'Projects Completed', detail: 'Across websites, commerce, SaaS, and automation' },
-  { value: '98%', label: 'Client Satisfaction', detail: 'Measured by post-launch delivery feedback' },
-  { value: '<24h', label: 'Response Time', detail: 'For active retainers and launch support' },
-  { value: '30d', label: 'Support', detail: 'Included launch care on every build' },
-];
-
-export const testimonials = [
   {
-    quote:
-      'The website looks professional, loads fast, and has helped us present our business more effectively online.',
-    name: 'Business Owner',
-    role: 'Business Website Client',
+    number: '01',
+    title: 'Discovery',
+    copy: 'We map the business, audience, product goals, risks, and launch constraints.',
+    outputs: ['Goals & audience', 'Scope & risks', 'Success measures'],
   },
   {
-    quote:
-      'The project was delivered on time with clear communication throughout the development process.',
-    name: 'E-Commerce Client',
-    role: 'Online Store Owner',
+    number: '02',
+    title: 'Strategy',
+    copy: 'We shape the offer, conversion path, architecture, and delivery plan.',
+    outputs: ['Sitemap & user flows', 'Technical architecture', 'Milestone plan'],
   },
   {
-    quote:
-      'From design to deployment, the experience was smooth and the final product exceeded our expectations.',
-    name: 'Web Application Client',
-    role: 'Operations Manager',
+    number: '03',
+    title: 'Design',
+    copy: 'We craft the interface system with motion, responsive states, and real content.',
+    outputs: ['Wireframes', 'Visual design', 'Interactive prototype'],
+  },
+  {
+    number: '04',
+    title: 'Development',
+    copy: 'We build fast, scalable production code with clean components and testing discipline.',
+    outputs: ['Frontend & backend', 'Integrations', 'QA across devices'],
+  },
+  {
+    number: '05',
+    title: 'Launch',
+    copy: 'We optimize, deploy, monitor, and support the product after it goes live.',
+    outputs: ['Deployment', 'Performance & SEO checks', '30-day support'],
   },
 ];
 
 export const faqs = [
   {
-    question: 'How long does a premium website take?',
-    answer: 'Most premium websites take 3 to 6 weeks depending on content, integrations, animation depth, and feedback cycles.',
+    question: 'How long does a website take?',
+    answer:
+      'Most websites take 3 to 6 weeks depending on content, integrations, animation depth, and feedback cycles. Applications are scoped individually.',
   },
   {
-    question: 'Can you build custom web applications?',
-    answer: 'Yes. We build dashboards, portals, booking systems, HR tools, automation platforms, and internal software.',
+    question: 'Can you build custom web and mobile applications?',
+    answer: 'Yes. We build dashboards, portals, booking systems, HR and CRM tools, automation platforms, and internal software.',
   },
   {
     question: 'Do you support after launch?',
-    answer: 'Every project includes launch support, and ongoing care plans are available for performance, security, and new features.',
+    answer:
+      'Every project includes launch support, and ongoing care plans are available for performance, security, updates, and new features.',
   },
   {
     question: 'Can you redesign an existing website?',
-    answer: 'Absolutely. We audit the current experience, preserve what works, and rebuild the brand, UX, performance, and conversion flow.',
+    answer:
+      'Absolutely. We audit the current experience, preserve what works, and rebuild the brand, UX, performance, and conversion flow.',
   },
 ];

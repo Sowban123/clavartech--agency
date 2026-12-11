@@ -1,31 +1,25 @@
-import { lazy, Suspense } from 'react';
-import { CtaBand } from '../components/CtaBand';
-import { PageIntro } from '../components/PageIntro';
-
-const Services = lazy(() => import('../sections/Services').then((module) => ({ default: module.Services })));
-const TechStack = lazy(() => import('../sections/TechStack').then((module) => ({ default: module.TechStack })));
-const Process = lazy(() => import('../sections/Process').then((module) => ({ default: module.Process })));
-const FAQ = lazy(() => import('../sections/FAQ').then((module) => ({ default: module.FAQ })));
+import { CtaSection } from '../components/CtaSection';
+import { PageHero } from '../components/PageHero';
+import { FAQ } from '../sections/FAQ';
+import { Process } from '../sections/Process';
+import { Services } from '../sections/Services';
 
 export function ServicesPage() {
   return (
     <>
-      <PageIntro
+      <PageHero
+        index="02"
         eyebrow="Services"
-        title="Websites, stores, and apps built with product-level care."
-        copy="Choose ClavarTech when your business needs more than a pretty template: strategy, UX, engineering, launch support, and measurable growth."
-        primaryLabel="Start Your Project"
-        primaryHref="/contact"
-        secondaryLabel="Explore Portfolio"
-        secondaryHref="/portfolio"
+        lines={[['Everything you'], ['need to', { text: 'launch.', serif: true, accent: true }]]}
+        copy="Websites, web and mobile applications, custom software, CRM & ERP and e-commerce, all designed and engineered under one roof."
+        cta={{ label: 'Discuss your project', href: '/contact' }}
       />
-      <Suspense fallback={<div className="section-shell py-24 text-center text-ink">Loading...</div>}>
-        <Services />
-        <TechStack />
+      <div id="page-content">
+        <Services showIntro={false} />
         <Process />
         <FAQ />
-        <CtaBand />
-      </Suspense>
+        <CtaSection />
+      </div>
     </>
   );
 }

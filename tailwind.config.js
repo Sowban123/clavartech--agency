@@ -1,37 +1,50 @@
 /** @type {import('tailwindcss').Config} */
+// ClavarTech design system: "Studio Noir"
+// Near-black canvas, warm white type, and the ClavarTech logo blue as the single accent.
+// Type: Inter Tight (display) + Instrument Serif italic (editorial accents) + Inter (body).
+// Contrast: fg 17.8:1 and mute 7.0:1 on `bg`. accent (#0068F0, from the logo gradient) carries white text
+// at 4.95:1 and is used for fills, borders and large type; small blue text on dark uses accent-soft (6.9:1).
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        primary: '#2563EB',
-        secondary: '#60A5FA',
-        background: '#050816',
-        cards: '#0F172A',
-        text: '#FFFFFF',
-        accent: '#38BDF8',
-        ink: '#A7B4D6',
+        bg: '#0A0A0A',
+        coal: '#121212',
+        coal2: '#1A1A1A',
+        line: '#262626',
+        fg: '#F2F1EC',
+        mute: '#A1A19A',
+        accent: { DEFAULT: '#0068F0', soft: '#4C9AFF' },
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['Manrope', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Inter Tight"', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        serif: ['"Instrument Serif"', 'ui-serif', 'Georgia', 'serif'],
       },
-      boxShadow: {
-        glow: '0 0 70px rgba(37, 99, 235, 0.28)',
-        card: '0 24px 80px rgba(0, 0, 0, 0.28)',
+      letterSpacing: {
+        tightest: '-0.06em',
       },
-      backgroundImage: {
-        radial: 'radial-gradient(circle at center, rgba(56,189,248,0.18), transparent 34%)',
-        mesh: 'radial-gradient(circle at 18% 12%, rgba(37,99,235,0.34), transparent 25%), radial-gradient(circle at 78% 18%, rgba(56,189,248,0.2), transparent 22%), linear-gradient(180deg, #050816 0%, #071126 48%, #050816 100%)',
-      },
-      animation: {
-        marquee: 'marquee 28s linear infinite',
+      transitionTimingFunction: {
+        expo: 'cubic-bezier(0.16, 1, 0.3, 1)',
       },
       keyframes: {
         marquee: {
-          from: { transform: 'translateX(0)' },
-          to: { transform: 'translateX(-50%)' },
+          from: { transform: 'translate3d(0,0,0)' },
+          to: { transform: 'translate3d(-50%,0,0)' },
         },
+        scrollcue: {
+          '0%': { transform: 'translateY(-100%)' },
+          '60%,100%': { transform: 'translateY(220%)' },
+        },
+        spinslow: {
+          to: { transform: 'rotate(360deg)' },
+        },
+      },
+      animation: {
+        marquee: 'marquee 38s linear infinite',
+        scrollcue: 'scrollcue 2.2s cubic-bezier(0.65,0,0.35,1) infinite',
+        spinslow: 'spinslow 18s linear infinite',
       },
     },
   },

@@ -1,110 +1,172 @@
-import { useState } from 'react';
-import { FiArrowUpRight } from 'react-icons/fi';
-import { navItems } from '../data/site';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { contact, navItems } from '../data/site';
+import { EASE, startScroll, stopScroll } from '../lib/motion';
+import { Logo } from './Logo';
 
-
-type NavbarProps = {
-  currentPath: string;
-};
+type NavbarProps = { currentPath: string };
 
 export function Navbar({ currentPath }: NavbarProps) {
   const [open, setOpen] = useState(false);
+  const [solid, setSolid] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const lastY = useRef(0);
+  const menuButton = useRef<HTMLButtonElement | null>(null);
+
+  // Transparent at the top, solid once scrolled; hides on scroll down, returns on scroll up.
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setSolid(y > 24);
+      setHidden(y > 400 && y > lastY.current);
+      lastY.current = y;
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => setOpen(false), [currentPath]);
+
+  useEffect(() => {
+    if (!open) return;
+    stopScroll();
+    document.body.style.overflow = 'hidden';
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      startScroll();
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
 
   return (
-    <header className="nav-enter fixed left-0 right-0 top-0 z-50 px-4 py-4">
-      <div className="relative mx-auto w-full max-w-6xl">
-        <nav className="flex items-center justify-between rounded-full border border-white/10 bg-background/72 px-4 py-3 shadow-card backdrop-blur-2xl">
-          {/* Logo */}
-          <a href="/" className="flex items-center gap-3">
-            <img
-              src="logo.png"
-              alt="ClavarTech"
-              className="h-8 w-auto object-contain sm:h-10 md:h-12"
-            />
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color] duration-500 ease-expo ${
+          hidden && !open ? '-translate-y-full' : 'translate-y-0'
+        } ${solid && !open ? 'border-b border-line bg-bg/80 backdrop-blur-xl' : 'border-b border-transparent bg-transparent'}`}
+      >
+        <nav aria-label="Main" className="shell flex h-[76px] items-center justify-between gap-6">
+          <a href="/" aria-label="ClavarTech home" className="relative z-10">
+            <Logo />
           </a>
 
-          {/* Desktop Navigation */}
-          <div className="hidden items-center gap-7 text-sm font-medium text-ink lg:flex">
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className={`transition hover:text-white ${
-                  currentPath === item.href ? 'text-white' : ''
-                }`}
-              >
-                {item.label}
-              </a>
-            ))}
-          </div>
+          <ul className="hidden items-center gap-9 lg:flex">
+            {navItems.slice(1, 5).map((item) => {
+              const active = currentPath === item.href;
+              return (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className="group relative py-2 text-sm font-medium text-fg"
+                  >
+                    <span className="roll">
+                      <span>{item.label}</span>
+                      <span aria-hidden="true">{item.label}</span>
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={`absolute -bottom-0.5 left-0 h-px bg-accent transition-all duration-500 ease-expo ${
+                        active ? 'w-full' : 'w-0 group-hover:w-full'
+                      }`}
+                    />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
 
-          {/* Desktop CTA */}
-          <a
-            href="/contact"
-            className="hidden items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-background transition hover:bg-secondary hover:text-white lg:inline-flex"
-          >
-            Book a call <FiArrowUpRight />
-          </a>
-
-          {/* Mobile menu toggle */}
-          <button
-            type="button"
-            onClick={() => setOpen((prev) => !prev)}
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            aria-expanded={open}
-            className="group relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 transition hover:border-white/20 lg:hidden"
-          >
-            <span className="relative flex h-3.5 w-4 flex-col justify-between">
-              <span
-                className={`h-px w-full rounded-full bg-ink transition-all duration-300 ease-out group-hover:bg-white ${
-                  open ? 'translate-y-[6.5px] rotate-45' : ''
-                }`}
-              />
-              <span
-                className={`h-px w-full rounded-full bg-ink transition-all duration-200 ease-out group-hover:bg-white ${
-                  open ? 'scale-x-0 opacity-0' : ''
-                }`}
-              />
-              <span
-                className={`h-px w-full rounded-full bg-ink transition-all duration-300 ease-out group-hover:bg-white ${
-                  open ? '-translate-y-[6.5px] -rotate-45' : ''
-                }`}
-              />
-            </span>
-          </button>
-        </nav>
-
-        {/* Mobile Navigation Panel — absolute overlay, doesn't push page content */}
-        <div
-          className={`absolute left-0 right-0 top-full mt-2 origin-top overflow-hidden rounded-3xl border border-white/10 bg-background/95 shadow-card backdrop-blur-2xl transition-all duration-200 ease-out lg:hidden ${
-            open
-              ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
-              : 'pointer-events-none -translate-y-2 scale-95 opacity-0'
-          }`}
-        >
-          <div className="flex flex-col gap-1 p-4">
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className={`rounded-xl px-3 py-2 text-sm font-medium text-ink transition hover:bg-white/5 hover:text-white ${
-                  currentPath === item.href ? 'text-white' : ''
-                }`}
-              >
-                {item.label}
-              </a>
-            ))}
+          <div className="relative z-10 flex items-center gap-3">
             <a
               href="/contact"
-              onClick={() => setOpen(false)}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-background transition hover:bg-secondary hover:text-white"
+              className="group hidden min-h-[44px] items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-fg hover:text-bg sm:inline-flex"
             >
-              Book a call <FiArrowUpRight />
+              <span className="roll">
+                <span>Let’s talk</span>
+                <span aria-hidden="true">Let’s talk</span>
+              </span>
             </a>
+            <button
+              ref={menuButton}
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              aria-controls="site-menu"
+              className="group inline-flex min-h-[44px] items-center gap-3 rounded-full border border-line px-4 text-sm font-medium text-fg transition-colors hover:border-fg lg:hidden"
+            >
+              <span>{open ? 'Close' : 'Menu'}</span>
+              <span className="relative flex h-2.5 w-5 flex-col justify-between" aria-hidden="true">
+                <span
+                  className={`h-px w-full bg-fg transition-transform duration-500 ease-expo ${open ? 'translate-y-[4.5px] rotate-45' : ''}`}
+                />
+                <span
+                  className={`h-px w-full bg-fg transition-transform duration-500 ease-expo ${open ? '-translate-y-[4.5px] -rotate-45' : ''}`}
+                />
+              </span>
+            </button>
           </div>
-        </div>
-      </div>
-    </header>
+        </nav>
+      </header>
+
+      {/* Full-screen menu (mobile / tablet) */}
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            id="site-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
+            className="fixed inset-0 z-40 flex flex-col bg-coal pt-[76px] lg:hidden"
+            initial={{ clipPath: 'inset(0 0 100% 0)' }}
+            animate={{ clipPath: 'inset(0 0 0% 0)', transition: { duration: 0.8, ease: EASE } }}
+            exit={{ clipPath: 'inset(0 0 100% 0)', transition: { duration: 0.6, ease: EASE, delay: 0.1 } }}
+          >
+            <nav aria-label="Mobile" className="shell flex flex-1 flex-col justify-center">
+              <ul>
+                {navItems.map((item, i) => {
+                  const active = currentPath === item.href;
+                  return (
+                    <li key={item.href} className="overflow-hidden border-b border-line">
+                      <motion.a
+                        href={item.href}
+                        aria-current={active ? 'page' : undefined}
+                        initial={{ y: '100%' }}
+                        animate={{ y: '0%', transition: { duration: 0.9, ease: EASE, delay: 0.2 + i * 0.05 } }}
+                        exit={{ y: '100%', transition: { duration: 0.4, ease: EASE } }}
+                        className="flex items-baseline justify-between py-3 font-display text-[clamp(2.4rem,11vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.04em]"
+                      >
+                        <span className={active ? 'serif-accent text-accent-soft' : ''}>{item.label}</span>
+                        <span className="font-sans text-xs font-medium tracking-normal text-mute">0{i + 1}</span>
+                      </motion.a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+            <motion.div
+              className="shell flex flex-col gap-2 pb-10 pt-6 text-sm text-mute sm:flex-row sm:justify-between"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { delay: 0.5 } }}
+              exit={{ opacity: 0 }}
+            >
+              <a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" className="hover:text-fg">
+                Chat on WhatsApp
+              </a>
+              <a href={contact.instagramHref} target="_blank" rel="noopener noreferrer" className="hover:text-fg">
+                Instagram {contact.instagramHandle}
+              </a>
+            </motion.div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </>
   );
 }

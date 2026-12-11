@@ -1,84 +1,144 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { FiArrowUpRight, FiCheckCircle } from 'react-icons/fi';
-import { AnimatedCounter } from '../components/AnimatedCounter';
+import { motion } from 'framer-motion';
+import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { MagneticButton } from '../components/MagneticButton';
-import { heroStats } from '../data/site';
+import { SplitReveal } from '../components/Reveal';
+import { Wordmark } from '../components/Wordmark';
+import { EASE, prefersReducedMotion } from '../lib/motion';
+import { useIntroDone } from '../lib/intro';
 
-const HeroScene = lazy(() => import('../components/HeroScene').then((module) => ({ default: module.HeroScene })));
+const HeroScene = lazy(() => import('../components/HeroScene').then((m) => ({ default: m.HeroScene })));
+
+/** If WebGL is unavailable the hero simply renders without the sculpture. */
+class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 export function Hero() {
-  const [showScene, setShowScene] = useState(false);
+  const play = useIntroDone();
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [scene, setScene] = useState<null | { mobile: boolean }>(null);
+  const [inView, setInView] = useState(true);
 
   useEffect(() => {
-    const loadScene = () => setShowScene(true);
-    const timer = window.setTimeout(loadScene, 1000);
-
-    return () => window.clearTimeout(timer);
+    if (prefersReducedMotion()) return;
+    const id = window.setTimeout(() => setScene({ mobile: window.matchMedia('(max-width: 767px)').matches }), 150);
+    return () => window.clearTimeout(id);
   }, []);
 
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    let leaving = false;
+    const io = new IntersectionObserver(([entry]) => !leaving && setInView(entry.isIntersecting), { rootMargin: '100px' });
+    io.observe(el);
+    // Freeze the WebGL loop as soon as a page transition begins.
+    const onNavigate = () => {
+      leaving = true;
+      setInView(false);
+    };
+    window.addEventListener('ct:navigate', onNavigate);
+    return () => {
+      io.disconnect();
+      window.removeEventListener('ct:navigate', onNavigate);
+    };
+  }, []);
+
+  const fade = (delay: number) => ({
+    initial: { opacity: 0, y: 24 },
+    animate: play ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 },
+    transition: { duration: 1, ease: EASE, delay },
+  });
+
   return (
-    <section id="top" className="relative min-h-screen overflow-hidden bg-mesh pt-28">
-      <div className="absolute inset-0 opacity-45">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_38%,rgba(56,189,248,0.28),transparent_24rem),radial-gradient(circle_at_84%_18%,rgba(37,99,235,0.34),transparent_18rem)]" />
-        <div className="absolute right-[8%] top-[22%] h-72 w-72 rounded-full border border-accent/20 bg-primary/10 blur-[1px]" />
-        <div className="absolute right-[14%] top-[28%] h-44 w-44 rounded-full border border-white/10 bg-accent/10" />
-        {showScene ? (
-          <Suspense fallback={null}>
-            <HeroScene />
-          </Suspense>
-        ) : null}
+    <section ref={sectionRef} id="top" className="relative flex min-h-[100svh] flex-col overflow-hidden">
+      {/* Atmosphere */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="absolute left-1/2 top-[22%] h-[60vmin] w-[60vmin] -translate-x-1/2 rounded-full bg-accent/[0.07] blur-[120px] md:left-[68%]" />
+        <div className="grain absolute inset-0" />
       </div>
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,#050816_0%,rgba(5,8,22,0.94)_38%,rgba(5,8,22,0.42)_100%)]" />
-      <div className="section-shell relative z-20 grid min-h-[calc(100vh-7rem)] items-center gap-12 pb-16 lg:grid-cols-[1.03fr_0.97fr]">
-        <div className="max-w-3xl">
-          <div className="hero-fade mb-6 inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] px-4 py-2 text-sm text-ink backdrop-blur-xl">
-            <span className="h-2 w-2 rounded-full bg-accent shadow-[0_0_20px_rgba(56,189,248,0.9)]" />
-            Premium digital products for ambitious businesses
-          </div>
-          <h1 className="font-display text-5xl font-black uppercase leading-[0.92] tracking-[-0.055em] text-white sm:text-6xl lg:text-8xl">
-            {['Websites', '& Apps', 'That Grow', 'Your Business'].map((word) => (
-              <span key={word} className="hero-line block pb-1">
-                {word}
-              </span>
-            ))}
-          </h1>
-          <p className="hero-fade mt-7 max-w-2xl text-lg leading-8 text-ink md:text-xl">
-            We design and build modern websites, e-commerce stores and custom applications that help businesses grow online.
+
+      {/* 3D sculpture */}
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-[56px] h-[56svh] md:pointer-events-auto md:inset-0 md:top-0 md:h-auto"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: play ? 1 : 0 }}
+        transition={{ duration: 1.8, ease: EASE, delay: 0.2 }}
+      >
+        {scene ? (
+          <SceneBoundary>
+            <Suspense fallback={null}>
+              <HeroScene active={inView} mobile={scene.mobile} />
+            </Suspense>
+          </SceneBoundary>
+        ) : null}
+      </motion.div>
+
+      <div className="shell pointer-events-none relative z-10 flex flex-1 flex-col pt-[104px]">
+        {/* Meta row */}
+        <motion.div {...fade(0.1)} className="flex items-start justify-between gap-6 text-xs uppercase tracking-[0.18em] text-mute">
+          <p>
+            <span className="text-accent-soft">●</span>&nbsp; Digital product studio
           </p>
-          <div className="hero-fade mt-8 flex flex-col gap-4 sm:flex-row">
-            <MagneticButton href="/contact">
-              Start Your Project <FiArrowUpRight className="ml-2" />
-            </MagneticButton>
-            <MagneticButton href="/portfolio" variant="ghost">
-              View Portfolio
-            </MagneticButton>
-          </div>
-          <div className="hero-fade mt-8 flex flex-wrap gap-3 text-sm text-ink">
-            {['Strategy-led', 'Production code', 'Conversion focused'].map((badge) => (
-              <span key={badge} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2">
-                <FiCheckCircle className="text-accent" /> {badge}
-              </span>
-            ))}
-          </div>
+          <p className="hidden text-right md:block">
+            Websites — Applications
+            <br />
+            Software — E-commerce
+          </p>
+        </motion.div>
+
+        {/* Headline: pushed down on mobile so the sculpture owns the top */}
+        <div className="mt-[34svh] md:mt-auto md:pt-16">
+          <SplitReveal
+            as="h1"
+            immediate
+            play={play}
+            delay={0.15}
+            className="display-lg max-w-[13ch] text-fg"
+            lines={[
+              ['We engineer'],
+              [{ text: 'digital', serif: true, accent: true }, 'experiences'],
+              ['that move business.'],
+            ]}
+          />
         </div>
-        <div className="relative min-h-[520px] lg:min-h-[660px]">
-          <div className="absolute right-0 top-8 w-72 rounded-lg border border-white/10 bg-white/[0.07] p-4 backdrop-blur-xl">
-            <p className="text-xs uppercase tracking-[0.24em] text-accent">Live build system</p>
-            <div className="mt-4 space-y-3">
-              {['Brand intelligence', 'UX motion pass', 'Performance budget'].map((item, index) => (
-                <div key={item} className="flex items-center justify-between rounded-md bg-white/[0.06] px-3 py-2 text-sm">
-                  <span>{item}</span>
-                  <span className="text-accent">{92 + index * 2}%</span>
-                </div>
-              ))}
+
+        {/* Copy + CTAs + scroll cue */}
+        <div className="mt-10 flex flex-col gap-10 md:mt-12 md:flex-row md:items-end md:justify-between">
+          <motion.div {...fade(0.55)} className="pointer-events-auto max-w-md">
+            <p className="text-lg leading-relaxed text-mute">
+              ClavarTech designs and builds websites, web & mobile applications and custom software for businesses that care
+              about quality, speed and results.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <MagneticButton href="/contact">Start a project</MagneticButton>
+              <MagneticButton href="/portfolio" variant="ghost" icon={false}>
+                See our work
+              </MagneticButton>
             </div>
-          </div>
-          <div className="absolute bottom-8 left-0 grid w-full max-w-xl grid-cols-1 gap-3 sm:grid-cols-3">
-            {heroStats.map((stat) => (
-              <AnimatedCounter key={stat.label} {...stat} />
-            ))}
-          </div>
+          </motion.div>
+
+          <motion.a
+            {...fade(0.75)}
+            href="#intro"
+            className="pointer-events-auto group hidden items-center gap-4 self-end text-xs uppercase tracking-[0.18em] text-mute transition-colors hover:text-fg md:flex"
+          >
+            <span>Scroll to explore</span>
+            <span className="relative h-14 w-px overflow-hidden bg-line" aria-hidden="true">
+              <span className="absolute inset-x-0 top-0 h-1/2 animate-scrollcue bg-accent" />
+            </span>
+          </motion.a>
         </div>
+
+        {/* Giant wordmark */}
+        <Wordmark play={play} delay={0.35} className="mt-10 pb-2 md:mt-14" />
       </div>
     </section>
   );

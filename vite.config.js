@@ -10,7 +10,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          three: ['three', '@react-three/fiber', '@react-three/drei'],
+          three: ['three', '@react-three/fiber'],
           motion: ['gsap', 'framer-motion', 'lenis'],
           vendor: ['react', 'react-dom', 'react-helmet-async'],
         },
